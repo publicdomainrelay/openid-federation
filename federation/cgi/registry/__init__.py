@@ -1,0 +1,2 @@
+"""Registry-specific CGI endpoints."""
+

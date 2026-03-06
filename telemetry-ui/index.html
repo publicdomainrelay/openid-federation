@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenID Federation - Live Demo</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header" aria-label="Dashboard header">
+      <div class="header-title-wrap">
+        <h1>OpenID Federation - Live Demo</h1>
+        <nav class="tab-nav" role="tablist" aria-label="View selector">
+          <button class="tab-button active" role="tab" aria-selected="true" data-tab="dashboard" type="button">Dashboard</button>
+          <button class="tab-button" role="tab" aria-selected="false" data-tab="about" type="button">About</button>
+        </nav>
+        <div class="connection-wrap" aria-live="polite">
+          <span id="connection-dot" class="connection-dot disconnected" aria-hidden="true"></span>
+          <span id="connection-label">Disconnected</span>
+          <span id="reconnect-label" class="muted"></span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="spec-links">
+          <a href="https://openid.net/specs/openid-federation-1_0-final.html" target="_blank" rel="noopener">Spec 1.0</a>
+          <a href="https://openid.net/specs/openid-federation-1_1.html" target="_blank" rel="noopener">Spec 1.1</a>
+          <a href="https://openid.net/specs/openid-federation-connect-1_1-04.html" target="_blank" rel="noopener">OIDC 1.1</a>
+        </div>
+        <span id="event-count" class="event-count" aria-live="polite">0 events</span>
+        <button id="reset-button" type="button" aria-label="Reset event stream">Reset</button>
+      </div>
+    </header>
+
+    <div id="tab-dashboard" class="tab-content active" role="tabpanel">
+      <main class="main-grid">
+        <section class="panel topology-panel" aria-labelledby="topology-title">
+          <h2 id="topology-title">Federation Topology</h2>
+          <div id="topology" class="topology-tree" aria-live="polite">
+            <ul class="tree-root">
+              <li data-entity-id="https://trust-anchor-1.federation.chadig.com">
+                <div class="tree-node node-role-anchor">
+                  <span class="node-label">trust-anchor-1</span>
+                  <span class="node-role">Trust Anchor</span>
+                  <span class="node-badge" data-badge-for="https://trust-anchor-1.federation.chadig.com">-</span>
+                </div>
+                <ul>
+                  <li data-entity-id="https://alice.federation.chadig.com">
+                    <div class="tree-node node-role-intermediate">
+                      <span class="node-label">alice</span>
+                      <span class="node-role">Intermediate</span>
+                      <span class="node-badge" data-badge-for="https://alice.federation.chadig.com">-</span>
+                    </div>
+                    <ul class="leaf-slot" data-parent-entity="https://alice.federation.chadig.com"></ul>
+                  </li>
+                  <li data-entity-id="https://bob.federation.chadig.com">
+                    <div class="tree-node node-role-intermediate">
+                      <span class="node-label">bob</span>
+                      <span class="node-role">Intermediate</span>
+                      <span class="node-badge" data-badge-for="https://bob.federation.chadig.com">-</span>
+                    </div>
+                    <ul class="leaf-slot" data-parent-entity="https://bob.federation.chadig.com"></ul>
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="panel timeline-panel" aria-labelledby="timeline-title">
+          <div class="timeline-header">
+            <h2 id="timeline-title">Event Timeline</h2>
+            <div class="filter-bar" role="toolbar" aria-label="Event filters">
+              <button class="filter-button active" data-filter="all" type="button">All</button>
+              <button class="filter-button" data-filter="startup" type="button">Startup</button>
+              <button class="filter-button" data-filter="phase1" type="button">Phase 1</button>
+              <button class="filter-button" data-filter="phase2" type="button">Phase 2</button>
+              <button class="filter-button" data-filter="phase3" type="button">Phase 3</button>
+              <button class="filter-button" data-filter="errors" type="button">Errors</button>
+            </div>
+          </div>
+          <div id="timeline" class="timeline-list" aria-live="polite" aria-label="Streaming telemetry events"></div>
+        </section>
+
+        <section class="panel phases-panel" aria-labelledby="phases-title">
+          <h2 id="phases-title">Phase Progress</h2>
+          <div id="phase-cards" class="phase-cards">
+            <article class="phase-card pending" data-phase="phase1">
+              <h3>Phase 1: Static Federation</h3>
+              <p class="phase-state">Pending</p>
+              <p>Entities configured: <span data-count-for="phase1_entities">0</span></p>
+              <p>Statements served: <span data-count-for="phase1_statements">0</span></p>
+              <div class="phase-bar"><span></span></div>
+            </article>
+            <article class="phase-card pending" data-phase="phase2">
+              <h3>Phase 2: Dynamic Provisioning</h3>
+              <p class="phase-state">Pending</p>
+              <p>Leaves provisioned: <span data-count-for="phase2_leaves">0</span></p>
+              <p>Routes added: <span data-count-for="phase2_routes">0</span></p>
+              <div class="phase-bar"><span></span></div>
+            </article>
+            <article class="phase-card pending" data-phase="phase3">
+              <h3>Phase 3: Cross-Org Auth</h3>
+              <p class="phase-state">Pending</p>
+              <p>Trust chains verified: <span data-count-for="phase3_verified">0</span></p>
+              <p>Artifacts pushed: <span data-count-for="phase3_pushed">0</span></p>
+              <p>Denials: <span data-count-for="phase3_denied">0</span></p>
+              <div class="phase-bar"><span></span></div>
+            </article>
+          </div>
+        </section>
+      </main>
+
+      <section class="panel chain-panel">
+        <details id="chain-details" open>
+          <summary>Trust Chain Inspector</summary>
+          <div id="chain-status" class="muted">Waiting for trust chain events...</div>
+          <div id="chain-inspector" class="chain-inspector" aria-live="polite"></div>
+        </details>
+      </section>
+    </div>
+
+    <div id="tab-about" class="tab-content" role="tabpanel">
+      <section class="panel about-panel">
+        <div id="about-content" class="about-content">Loading documentation...</div>
+      </section>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

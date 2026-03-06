@@ -1,0 +1,82 @@
+{
+  "base_domain": "federation.chadig.com",
+  "trust_anchor": "https://trust-anchor-1.federation.chadig.com",
+  "entities": {
+    "https://trust-anchor-1.federation.chadig.com": {
+      "key_name": "trust-anchor-1",
+      "metadata": {
+        "federation_entity": {
+          "organization_name": "Trust Anchor 1"
+        }
+      },
+      "subordinate_statement_defaults": {
+        "https://alice.federation.chadig.com": {
+          "constraints": {
+            "max_path_length": 1,
+            "naming_constraints": {
+              "permitted": [".alice.federation.chadig.com"],
+              "excluded": []
+            }
+          }
+        },
+        "https://bob.federation.chadig.com": {
+          "constraints": {
+            "max_path_length": 1,
+            "naming_constraints": {
+              "permitted": [".bob.federation.chadig.com"],
+              "excluded": []
+            }
+          }
+        }
+      }
+    },
+    "https://alice.federation.chadig.com": {
+      "key_name": "alice",
+      "authority_hints": ["https://trust-anchor-1.federation.chadig.com"],
+      "metadata": {
+        "federation_entity": {
+          "organization_name": "Alice Organization"
+        }
+      },
+      "subordinate_statement_defaults": {
+        "*": {
+          "constraints": {
+            "max_path_length": 0,
+            "naming_constraints": {
+              "permitted": [".alice.federation.chadig.com"],
+              "excluded": []
+            }
+          }
+        }
+      }
+    },
+    "https://bob.federation.chadig.com": {
+      "key_name": "bob",
+      "authority_hints": ["https://trust-anchor-1.federation.chadig.com"],
+      "metadata": {
+        "federation_entity": {
+          "organization_name": "Bob Organization"
+        }
+      },
+      "subordinate_statement_defaults": {
+        "*": {
+          "constraints": {
+            "max_path_length": 0,
+            "naming_constraints": {
+              "permitted": [".bob.federation.chadig.com"],
+              "excluded": []
+            }
+          }
+        }
+      }
+    }
+  },
+  "subordinates": {
+    "https://trust-anchor-1.federation.chadig.com": [
+      "https://alice.federation.chadig.com",
+      "https://bob.federation.chadig.com"
+    ],
+    "https://alice.federation.chadig.com": [],
+    "https://bob.federation.chadig.com": []
+  }
+}

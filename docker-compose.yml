@@ -1,0 +1,58 @@
+services:
+  federation:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "9000:80"
+      - "2019:2019"
+    environment:
+      PYTHON: /opt/venv/bin/python
+      DATABASE_URI: /data
+      ENTITY_BASE_DOMAIN: federation.chadig.com
+      OPA_URL: http://opa:8181
+      DATA_DIR: /data
+      TELEMETRY_URL: http://telemetry:8080
+      CADDY_ADMIN_URL: http://localhost:2019
+    volumes:
+      - federation-data:/data
+    depends_on:
+      opa:
+        condition: service_healthy
+      telemetry:
+        condition: service_started
+
+  telemetry:
+    build:
+      context: .
+      dockerfile: Dockerfile.telemetry
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import httpx; httpx.get('http://localhost:8080/events/history', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 2s
+
+  opa:
+    image: openpolicyagent/opa:latest
+    command:
+      - run
+      - --server
+      - --addr=0.0.0.0:8181
+      - --log-level=debug
+      - /policies/
+    ports:
+      - "8181:8181"
+    volumes:
+      - ./policies:/policies:ro
+    healthcheck:
+      test: [ "CMD", "/opa", "version" ]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 2s
+
+volumes:
+  federation-data:

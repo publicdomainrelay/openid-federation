@@ -1,0 +1,175 @@
+{
+    order cgi before respond
+    admin 0.0.0.0:2019
+    auto_https off
+    log default {
+        level debug
+    }
+}
+
+http://trust-anchor-1.federation.chadig.com {
+    @entity_config {
+        path /.well-known/openid-federation
+        method GET
+    }
+    handle @entity_config {
+        cgi * {env.PYTHON} -um federation.cgi.well_known.openid_federation {
+            pass_env VIRTUAL_ENV DATABASE_URI TELEMETRY_URL
+            env ENTITY_ID=https://trust-anchor-1.federation.chadig.com
+        }
+    }
+
+    @fetch {
+        path /fetch
+        method GET
+    }
+    handle @fetch {
+        cgi * {env.PYTHON} -um federation.cgi.fetch {
+            pass_env VIRTUAL_ENV DATABASE_URI TELEMETRY_URL
+            env ENTITY_ID=https://trust-anchor-1.federation.chadig.com
+        }
+    }
+
+    @list {
+        path /list
+        method GET
+    }
+    handle @list {
+        cgi * {env.PYTHON} -um federation.cgi.list {
+            pass_env VIRTUAL_ENV DATABASE_URI TELEMETRY_URL
+            env ENTITY_ID=https://trust-anchor-1.federation.chadig.com
+        }
+    }
+}
+
+http://alice.federation.chadig.com {
+    @entity_config {
+        path /.well-known/openid-federation
+        method GET
+    }
+    handle @entity_config {
+        cgi * {env.PYTHON} -um federation.cgi.well_known.openid_federation {
+            pass_env VIRTUAL_ENV DATABASE_URI TELEMETRY_URL
+            env ENTITY_ID=https://alice.federation.chadig.com
+        }
+    }
+
+    @fetch {
+        path /fetch
+        method GET
+    }
+    handle @fetch {
+        cgi * {env.PYTHON} -um federation.cgi.fetch {
+            pass_env VIRTUAL_ENV DATABASE_URI TELEMETRY_URL
+            env ENTITY_ID=https://alice.federation.chadig.com
+        }
+    }
+
+    @list {
+        path /list
+        method GET
+    }
+    handle @list {
+        cgi * {env.PYTHON} -um federation.cgi.list {
+            pass_env VIRTUAL_ENV DATABASE_URI TELEMETRY_URL
+            env ENTITY_ID=https://alice.federation.chadig.com
+        }
+    }
+}
+
+http://bob.federation.chadig.com {
+    @entity_config {
+        path /.well-known/openid-federation
+        method GET
+    }
+    handle @entity_config {
+        cgi * {env.PYTHON} -um federation.cgi.well_known.openid_federation {
+            pass_env VIRTUAL_ENV DATABASE_URI TELEMETRY_URL
+            env ENTITY_ID=https://bob.federation.chadig.com
+        }
+    }
+
+    @fetch {
+        path /fetch
+        method GET
+    }
+    handle @fetch {
+        cgi * {env.PYTHON} -um federation.cgi.fetch {
+            pass_env VIRTUAL_ENV DATABASE_URI TELEMETRY_URL
+            env ENTITY_ID=https://bob.federation.chadig.com
+        }
+    }
+
+    @list {
+        path /list
+        method GET
+    }
+    handle @list {
+        cgi * {env.PYTHON} -um federation.cgi.list {
+            pass_env VIRTUAL_ENV DATABASE_URI TELEMETRY_URL
+            env ENTITY_ID=https://bob.federation.chadig.com
+        }
+    }
+}
+
+http://api.federation.chadig.com {
+    @provision {
+        path /provision
+        method POST
+    }
+    handle @provision {
+        cgi * {env.PYTHON} -um federation.cgi.api.provision {
+            pass_env VIRTUAL_ENV DATABASE_URI OPA_URL CADDY_ADMIN_URL TELEMETRY_URL
+        }
+    }
+}
+
+http://demo-ui.federation.chadig.com {
+    reverse_proxy telemetry:8080
+}
+
+http://__TEMPLATE__.federation.chadig.com {
+    @entity_config {
+        path /.well-known/openid-federation
+        method GET
+    }
+    handle @entity_config {
+        cgi * {env.PYTHON} -um federation.cgi.well_known.openid_federation {
+            pass_env VIRTUAL_ENV DATABASE_URI TELEMETRY_URL
+            env ENTITY_ID=https://__TEMPLATE__.federation.chadig.com
+        }
+    }
+
+    @artifacts {
+        path /artifacts
+        method POST
+    }
+    handle @artifacts {
+        cgi * {env.PYTHON} -um federation.cgi.registry.push {
+            pass_env VIRTUAL_ENV DATABASE_URI OPA_URL TELEMETRY_URL
+            env ENTITY_ID=https://__TEMPLATE__.federation.chadig.com
+        }
+    }
+
+    @fetch {
+        path /fetch
+        method GET
+    }
+    handle @fetch {
+        cgi * {env.PYTHON} -um federation.cgi.fetch {
+            pass_env VIRTUAL_ENV DATABASE_URI TELEMETRY_URL
+            env ENTITY_ID=https://__TEMPLATE__.federation.chadig.com
+        }
+    }
+
+    @list {
+        path /list
+        method GET
+    }
+    handle @list {
+        cgi * {env.PYTHON} -um federation.cgi.list {
+            pass_env VIRTUAL_ENV DATABASE_URI TELEMETRY_URL
+            env ENTITY_ID=https://__TEMPLATE__.federation.chadig.com
+        }
+    }
+}

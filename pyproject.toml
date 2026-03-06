@@ -1,0 +1,28 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "federation"
+version = "0.1.0"
+description = "OpenID Federation proof-of-concept core libraries"
+requires-python = ">=3.11"
+dependencies = [
+  "jwcrypto",
+  "pyjwt[crypto]",
+  "httpx",
+  "pydantic",
+]
+
+[project.scripts]
+"federation.keygen" = "federation.keygen:main"
+
+[project.optional-dependencies]
+test = ["pytest"]
+telemetry = ["aiohttp"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["federation"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
